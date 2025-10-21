@@ -1,0 +1,493 @@
+/* 暗色系主题样式 - Jira数据管理系统 */
+
+:root {
+    /* 暗色系配色方案 */
+    --bg-primary: #1a1d23;
+    --bg-secondary: #242933;
+    --bg-tertiary: #2d333b;
+    --bg-card: #2d333b;
+    --bg-hover: #373e47;
+    
+    --text-primary: #e6edf3;
+    --text-secondary: #adbac7;
+    --text-muted: #768390;
+    
+    --border-color: #444c56;
+    --border-muted: #373e47;
+    
+    --primary-color: #539bf5;
+    --primary-hover: #6cb6ff;
+    --success-color: #57ab5a;
+    --danger-color: #f47067;
+    --warning-color: #c69026;
+    --info-color: #539bf5;
+    
+    --table-stripe: #22272e;
+    --table-hover: #2d333b;
+}
+
+/* 全局基础样式 */
+body {
+    background-color: var(--bg-primary) !important;
+    color: var(--text-primary) !important;
+}
+
+/* 容器和卡片 */
+.container-fluid,
+.content {
+    background-color: var(--bg-primary) !important;
+}
+
+.card {
+    background-color: var(--bg-card) !important;
+    border-color: var(--border-color) !important;
+    color: var(--text-primary) !important;
+}
+
+.card-header {
+    background-color: var(--bg-secondary) !important;
+    border-bottom-color: var(--border-color) !important;
+    color: var(--text-primary) !important;
+}
+
+.card-body {
+    background-color: var(--bg-card) !important;
+}
+
+/* 侧边栏 */
+.sidebar {
+    background-color: var(--bg-secondary) !important;
+    border-right-color: var(--border-color) !important;
+}
+
+.sidebar h4 {
+    color: var(--text-primary) !important;
+}
+
+.project-item {
+    color: var(--text-secondary) !important;
+}
+
+.project-item:hover {
+    background-color: var(--bg-hover) !important;
+    color: var(--text-primary) !important;
+}
+
+.project-item.active {
+    background-color: var(--primary-color) !important;
+    color: white !important;
+}
+
+/* 按钮 */
+.btn-primary {
+    background-color: var(--primary-color) !important;
+    border-color: var(--primary-color) !important;
+}
+
+.btn-primary:hover {
+    background-color: var(--primary-hover) !important;
+    border-color: var(--primary-hover) !important;
+}
+
+.btn-secondary {
+    background-color: var(--bg-tertiary) !important;
+    border-color: var(--border-color) !important;
+    color: var(--text-primary) !important;
+}
+
+.btn-secondary:hover {
+    background-color: var(--bg-hover) !important;
+    border-color: var(--border-color) !important;
+}
+
+.btn-danger {
+    background-color: var(--danger-color) !important;
+    border-color: var(--danger-color) !important;
+}
+
+/* 成功按钮 - 黄底白字 */
+.btn-success {
+    background-color: #d4a017 !important;  /* 金黄色 */
+    border-color: #d4a017 !important;
+    color: #ffffff !important;  /* 白色文字 */
+}
+
+.btn-success:hover {
+    background-color: #e6b800 !important;  /* 悬停时更亮的黄色 */
+    border-color: #e6b800 !important;
+    color: #ffffff !important;
+}
+
+.btn-warning {
+    background-color: var(--warning-color) !important;
+    border-color: var(--warning-color) !important;
+}
+
+/* 表格 - 统一深蓝背景 */
+.table {
+    color: var(--text-primary) !important;
+    border-color: var(--border-color) !important;
+    background-color: var(--bg-card) !important;  /* 添加统一背景 */
+}
+
+.table thead th {
+    background-color: var(--bg-secondary) !important;
+    border-color: var(--border-color) !important;
+    color: var(--text-primary) !important;
+}
+
+.table tbody td {
+    border-color: var(--border-color) !important;
+    background-color: var(--bg-card) !important;  /* 强制所有单元格统一背景 */
+}
+
+.table-striped tbody tr:nth-of-type(odd) td {
+    background-color: var(--bg-card) !important;  /* 移除斑马纹，统一背景 */
+}
+
+.table-striped tbody tr:nth-of-type(even) td {
+    background-color: var(--bg-card) !important;  /* 移除斑马纹，统一背景 */
+}
+
+.table tbody tr:hover td {
+    background-color: var(--bg-hover) !important;  /* 悬停时稍微变亮 */
+}
+
+.table-bordered {
+    border-color: var(--border-color) !important;
+}
+
+/* 表单 */
+.form-control,
+.form-select {
+    background-color: var(--bg-tertiary) !important;
+    border-color: var(--border-color) !important;
+    color: var(--text-primary) !important;
+}
+
+.form-control:focus,
+.form-select:focus {
+    background-color: var(--bg-tertiary) !important;
+    border-color: var(--primary-color) !important;
+    color: var(--text-primary) !important;
+    box-shadow: 0 0 0 0.25rem rgba(83, 155, 245, 0.25) !important;
+}
+
+.form-control::placeholder {
+    color: var(--text-muted) !important;
+}
+
+.form-label {
+    color: var(--text-secondary) !important;
+}
+
+/* 模态框 */
+.modal-content {
+    background-color: var(--bg-card) !important;
+    border-color: var(--border-color) !important;
+}
+
+.modal-header {
+    background-color: var(--bg-secondary) !important;
+    border-bottom-color: var(--border-color) !important;
+}
+
+.modal-title {
+    color: var(--text-primary) !important;
+}
+
+.modal-body {
+    color: var(--text-primary) !important;
+}
+
+.modal-footer {
+    border-top-color: var(--border-color) !important;
+}
+
+.btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+/* 提示框 */
+.alert {
+    border-color: var(--border-color) !important;
+}
+
+.alert-info {
+    background-color: rgba(83, 155, 245, 0.15) !important;
+    color: #adbac7 !important;  /* 改为浅灰色，更易读 */
+    border-color: var(--border-color) !important;
+}
+
+.alert-secondary {
+    background-color: var(--bg-tertiary) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--border-color) !important;
+}
+
+.alert-success {
+    background-color: rgba(87, 171, 90, 0.15) !important;
+    color: var(--success-color) !important;
+    border-color: var(--success-color) !important;
+}
+
+.alert-danger {
+    background-color: rgba(244, 112, 103, 0.15) !important;
+    color: var(--danger-color) !important;
+    border-color: var(--danger-color) !important;
+}
+
+.alert-warning {
+    background-color: rgba(198, 144, 38, 0.15) !important;
+    color: var(--warning-color) !important;
+    border-color: var(--warning-color) !important;
+}
+
+/* 面包屑导航 */
+.breadcrumb {
+    background-color: var(--bg-secondary) !important;
+}
+
+.breadcrumb-item a {
+    color: var(--primary-color) !important;
+}
+
+.breadcrumb-item.active {
+    color: var(--text-secondary) !important;
+}
+
+/* 代码块 - 移除背景色，只保留文字颜色 */
+code {
+    background-color: transparent !important;  /* 完全透明，无背景色 */
+    color: #e6edf3 !important;  /* 白色文字 */
+    padding: 0;  /* 移除padding */
+    border-radius: 0;  /* 移除圆角 */
+}
+
+/* 链接 - 改为白色，提升可读性 */
+a {
+    color: #e6edf3 !important;  /* 白色 */
+    text-decoration: none;
+}
+
+a:hover {
+    color: #6cb6ff !important;  /* 悬停时浅蓝色 */
+    text-decoration: underline;
+}
+
+/* 文本颜色 */
+.text-muted {
+    color: var(--text-muted) !important;
+}
+
+.text-secondary {
+    color: var(--text-secondary) !important;
+}
+
+/* 表格内所有文本强制白色 */
+.table td,
+.table th,
+.table td *,
+.table th * {
+    color: var(--text-primary) !important;
+}
+
+/* 表格内链接也使用白色 */
+.table a {
+    color: #e6edf3 !important;
+}
+
+.table a:hover {
+    color: #6cb6ff !important;
+}
+
+/* 加载动画 */
+.loading-spinner {
+    color: var(--text-primary) !important;
+}
+
+.spinner-border {
+    border-color: var(--primary-color) !important;
+    border-right-color: transparent !important;
+}
+
+/* 统计卡片 */
+.stat-card {
+    background-color: var(--bg-card) !important;
+    border-color: var(--border-color) !important;
+}
+
+.stat-card:hover {
+    border-color: var(--primary-color) !important;
+    box-shadow: 0 0 10px rgba(83, 155, 245, 0.3) !important;
+}
+
+/* 交叉表样式 */
+.cross-table table {
+    background-color: var(--bg-card) !important;
+}
+
+.cross-table th {
+    background-color: var(--bg-secondary) !important;
+}
+
+/* 7天更新字段高亮 (保持原有颜色逻辑) */
+.has-update-yes {
+    color: #57ab5a !important;
+    font-weight: 600;
+}
+
+.has-update-no {
+    color: #f47067 !important;
+}
+
+/* 滚动条美化 */
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg-secondary);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--bg-hover);
+    border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--border-color);
+}
+
+/* 表格响应式容器 */
+.table-responsive {
+    background-color: var(--bg-card) !important;
+}
+
+/* 输入组 */
+.input-group-text {
+    background-color: var(--bg-tertiary) !important;
+    border-color: var(--border-color) !important;
+    color: var(--text-secondary) !important;
+}
+
+/* 下拉菜单 */
+.dropdown-menu {
+    background-color: var(--bg-card) !important;
+    border-color: var(--border-color) !important;
+}
+
+.dropdown-item {
+    color: var(--text-primary) !important;
+}
+
+.dropdown-item:hover {
+    background-color: var(--bg-hover) !important;
+}
+
+/* 徽章 */
+.badge {
+    background-color: var(--bg-tertiary) !important;
+    color: var(--text-primary) !important;
+}
+
+/* 进度条 */
+.progress {
+    background-color: var(--bg-tertiary) !important;
+}
+
+.progress-bar {
+    background-color: var(--primary-color) !important;
+}
+
+/* 标签页 */
+.nav-tabs {
+    border-bottom-color: var(--border-color) !important;
+}
+
+.nav-tabs .nav-link {
+    color: var(--text-secondary) !important;
+}
+
+.nav-tabs .nav-link:hover {
+    border-color: var(--border-color) !important;
+    color: var(--text-primary) !important;
+}
+
+.nav-tabs .nav-link.active {
+    background-color: var(--bg-card) !important;
+    border-color: var(--border-color) var(--border-color) var(--bg-card) !important;
+    color: var(--primary-color) !important;
+}
+
+/* 分页 */
+.pagination .page-link {
+    background-color: var(--bg-tertiary) !important;
+    border-color: var(--border-color) !important;
+    color: var(--text-primary) !important;
+}
+
+.pagination .page-link:hover {
+    background-color: var(--bg-hover) !important;
+    color: var(--primary-color) !important;
+}
+
+.pagination .page-item.active .page-link {
+    background-color: var(--primary-color) !important;
+    border-color: var(--primary-color) !important;
+}
+
+/* 列表组 */
+.list-group-item {
+    background-color: var(--bg-card) !important;
+    border-color: var(--border-color) !important;
+    color: var(--text-primary) !important;
+}
+
+.list-group-item:hover {
+    background-color: var(--bg-hover) !important;
+}
+
+/* 小号文字 */
+small,
+.small {
+    color: var(--text-muted) !important;
+}
+
+/* HR分割线 */
+hr {
+    border-color: var(--border-color) !important;
+    opacity: 1;
+}
+
+/* 强制移除所有可能的白色背景 */
+.bg-white,
+.bg-light,
+td,
+th,
+tr {
+    background-color: var(--bg-card) !important;
+}
+
+/* 文本强调色优化 */
+strong,
+b {
+    color: var(--text-primary) !important;
+}
+
+/* 确保所有输入框背景色统一 */
+input,
+textarea,
+select {
+    background-color: var(--bg-tertiary) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--border-color) !important;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    background-color: var(--bg-tertiary) !important;
+    border-color: var(--primary-color) !important;
+}
