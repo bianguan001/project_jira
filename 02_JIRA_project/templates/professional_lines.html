@@ -1,0 +1,196 @@
+{% extends "layout.html" %}
+
+{% block title %}专业线配置管理{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2>
+        <i class="fas fa-cog"></i> 专业线配置管理
+    </h2>
+    <p class="text-muted">管理专业线配置,用于自动生成子项目时填充经办人字段</p>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">专业线列表</h5>
+        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#createLineModal">
+            <i class="fas fa-plus"></i> 新建专业线
+        </button>
+    </div>
+    <div class="card-body">
+        {% if lines %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th style="width: 50px;">序号</th>
+                        <th style="width: 200px;">专业线名称</th>
+                        <th>JQL配置值</th>
+                        <th style="width: 150px;">操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for line in lines %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td><strong>{{ line.name }}</strong></td>
+                        <td><code>{{ line.jql_value or '(未配置)' }}</code></td>
+                        <td>
+                            <div class="btn-group" role="group">
+                                <button class="btn btn-sm btn-primary" onclick="editLine({{ line.id }}, '{{ line.name }}', '{{ line.jql_value }}')">
+                                    <i class="fas fa-edit"></i> 编辑
+                                </button>
+                                <button class="btn btn-sm btn-danger" onclick="deleteLine({{ line.id }}, '{{ line.name }}')">
+                                    <i class="fas fa-trash"></i> 删除
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center text-muted py-5">
+            <i class="fas fa-inbox fa-3x mb-3"></i>
+            <p>暂无专业线配置,请创建第一个专业线</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- 新建专业线模态框 -->
+<div class="modal fade" id="createLineModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">新建专业线</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="createLineForm">
+                    <div class="mb-3">
+                        <label class="form-label">专业线名称 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="name" required placeholder="例如: 系统软件">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">JQL配置值</label>
+                        <input type="text" class="form-control" name="jql_value" placeholder='例如: membersOf("dep.dss.dev")'>
+                        <small class="text-muted">用于自动填充子项目的经办人 & 开发工程师字段</small>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-primary" onclick="submitCreateLine()">创建</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 编辑专业线模态框 -->
+<div class="modal fade" id="editLineModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">编辑专业线</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editLineForm">
+                    <input type="hidden" id="editLineId">
+                    <div class="mb-3">
+                        <label class="form-label">专业线名称 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="editName" name="name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">JQL配置值</label>
+                        <input type="text" class="form-control" id="editJqlValue" name="jql_value">
+                        <small class="text-muted">用于自动填充子项目的经办人 & 开发工程师字段</small>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-primary" onclick="submitEditLine()">保存</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function submitCreateLine() {
+        const form = document.getElementById('createLineForm');
+        const formData = new FormData(form);
+        
+        fetch('/api/professional_lines/create', {
+            method: 'POST',
+            body: formData
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.status === 0) {
+                alert('创建成功!');
+                location.reload();
+            } else {
+                alert('创建失败: ' + data.msg);
+            }
+        })
+        .catch(err => {
+            alert('请求失败: ' + err);
+        });
+    }
+    
+    function editLine(id, name, jqlValue) {
+        document.getElementById('editLineId').value = id;
+        document.getElementById('editName').value = name;
+        document.getElementById('editJqlValue').value = jqlValue || '';
+        
+        const modal = new bootstrap.Modal(document.getElementById('editLineModal'));
+        modal.show();
+    }
+    
+    function submitEditLine() {
+        const lineId = document.getElementById('editLineId').value;
+        const form = document.getElementById('editLineForm');
+        const formData = new FormData(form);
+        
+        fetch(`/api/professional_lines/${lineId}/update`, {
+            method: 'POST',
+            body: formData
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.status === 0) {
+                alert('更新成功!');
+                location.reload();
+            } else {
+                alert('更新失败: ' + data.msg);
+            }
+        })
+        .catch(err => {
+            alert('请求失败: ' + err);
+        });
+    }
+    
+    function deleteLine(id, name) {
+        if (!confirm(`确定要删除专业线 "${name}" 吗?\n\n注意:已关联此专业线的子项目将不受影响`)) return;
+        
+        fetch(`/api/professional_lines/${id}/delete`, {
+            method: 'POST'
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.status === 0) {
+                alert('删除成功!');
+                location.reload();
+            } else {
+                alert('删除失败: ' + data.msg);
+            }
+        })
+        .catch(err => {
+            alert('请求失败: ' + err);
+        });
+    }
+</script>
+{% endblock %}

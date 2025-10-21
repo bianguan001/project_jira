@@ -1,0 +1,163 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ sub_project.name }} - 数据展示{% endblock %}
+
+{% block extra_css %}
+<style>
+    .loading-spinner { display: none; text-align: center; padding: 50px; }
+    .cross-table { overflow-x: auto; }
+    .cross-table table { font-size: 0.9em; }
+    .stat-card { border-left: 4px solid #0d6efd; }
+    
+    /* 详细数据表格样式优化 */
+    #detailTable {
+        font-size: 0.85em;  /* 缩小字体 */
+    }
+    #detailTable th {
+        white-space: nowrap;
+        font-weight: 600;
+    }
+    #detailTable td {
+        vertical-align: middle;
+    }
+    /* 各列宽度优化 */
+    #detailTable th:nth-child(1), #detailTable td:nth-child(1) { width: 40px; }  /* 序号 */
+    #detailTable th:nth-child(2), #detailTable td:nth-child(2) { width: 100px; } /* Jira ID */
+    #detailTable th:nth-child(3), #detailTable td:nth-child(3) { 
+        width: 200px;  /* 标题缩小宽度 */
+        max-width: 200px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    #detailTable th:nth-child(4), #detailTable td:nth-child(4) { width: 80px; }  /* 经办人 */
+    #detailTable th:nth-child(5), #detailTable td:nth-child(5) { width: 80px; }  /* 开发工程师 */
+    #detailTable th:nth-child(6), #detailTable td:nth-child(6) { width: 90px; }  /* 创建日期 */
+    #detailTable th:nth-child(7), #detailTable td:nth-child(7) { width: 100px; } /* 类型 */
+    #detailTable th:nth-child(8), #detailTable td:nth-child(8) { width: 80px; }  /* 状态 */
+    #detailTable th:nth-child(9), #detailTable td:nth-child(9) { width: 80px; }  /* 报告人 */
+    #detailTable th:nth-child(10), #detailTable td:nth-child(10) { width: 100px; } /* 要求完成时间 */
+    #detailTable th:nth-child(11), #detailTable td:nth-child(11) { width: 70px; text-align: center; } /* 7天更新 */
+    
+    /* 7天更新字段高亮 */
+    .has-update-yes { color: #198754; font-weight: 600; }
+    .has-update-no { color: #dc3545; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/">首页</a></li>
+            <li class="breadcrumb-item"><a href="/project/{{ project.id }}">{{ project.name }}</a></li>
+            <li class="breadcrumb-item active">{{ sub_project.name }}</li>
+        </ol>
+    </nav>
+    
+    <div class="d-flex justify-content-between align-items-center">
+        <h2><i class="fas fa-chart-line"></i> {{ sub_project.name }}</h2>
+        <button class="btn btn-primary" onclick="fetchData()">
+            <i class="fas fa-sync-alt"></i> 获取数据
+        </button>
+    </div>
+</div>
+
+<div id="loadingSpinner" class="loading-spinner">
+    <div class="spinner-border text-primary"></div>
+    <p class="mt-3">正在从Jira获取数据...</p>
+</div>
+
+<div id="statsCards" style="display: none;">
+    <div class="row mb-3 align-items-end">
+        <!-- 总数 -->
+        <div class="col-md-1">
+            <div class="card stat-card mb-0">
+                <div class="card-body p-2 text-center">
+                    <h6 class="text-muted mb-1" style="font-size: 0.7em;">总数</h6>
+                    <h4 class="mb-0" id="totalCount" style="font-size: 1.3em;">0</h4>
+                </div>
+            </div>
+        </div>
+        
+        <!-- JQL -->
+        <div class="col-md-5">
+            <div class="alert alert-secondary mb-0 p-2" style="font-size: 0.7em;">
+                <strong>JQL:</strong> <code id="jqlText" style="font-size: 0.65em; word-break: break-all;"></code>
+            </div>
+        </div>
+        
+        <!-- 是否超过7天未更新 -->
+        <div class="col-md-2">
+            <label class="form-label mb-1" style="font-size: 0.7em;">7天未更新</label>
+            <select class="form-select form-select-sm" id="filter7Days" onchange="applyFilters()" style="font-size: 0.7em;">
+                <option value="all">全部</option>
+                <option value="yes">有</option>
+                <option value="no">无</option>
+            </select>
+        </div>
+        
+        <!-- 经办人 -->
+        <div class="col-md-2">
+            <label class="form-label mb-1" style="font-size: 0.7em;">经办人</label>
+            <select class="form-select form-select-sm" id="filterAssignee" onchange="applyFilters()" style="font-size: 0.7em;">
+                <option value="all">全部</option>
+            </select>
+        </div>
+        
+        <!-- 操作按钮 -->
+        <div class="col-md-2 d-flex align-items-end justify-content-end">
+            <button class="btn btn-secondary btn-sm" onclick="resetFilters()" style="font-size: 0.7em;">
+                <i class="fas fa-undo"></i> 重置
+            </button>
+        </div>
+    </div>
+    <!-- 筛选计数提示行 -->
+    <div class="row" id="filterCountRow" style="display: none;">
+        <div class="col-12">
+            <div class="alert alert-info mb-2 py-1 px-2" style="font-size: 0.7em;">
+                <i class="fas fa-filter"></i> <span id="filteredCount"></span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="crossTableContainer" style="display: none;">
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">未处理人员分布表</h5>
+            <small class="text-muted">按合计从高到低排序</small>
+        </div>
+        <div class="card-body cross-table"><div id="crossTableContent"></div></div>
+    </div>
+</div>
+
+<div id="detailTableContainer" style="display: none;">
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">详细数据列表</h5>
+            <button class="btn btn-primary btn-sm" onclick="jumpToJira()" id="jumpToJiraBtn">
+                <i class="fas fa-external-link-alt"></i> 汇总数据跳转
+            </button>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped" id="detailTable">
+                    <thead>
+                        <tr>
+                            <th>序号</th><th>Jira ID</th><th>标题</th><th>经办人</th>
+                            <th>开发工程师</th><th>创建日期</th><th>类型</th><th>状态</th>
+                            <th>报告人</th><th>要求完成时间</th><th>7天更新</th>
+                        </tr>
+                    </thead>
+                    <tbody id="detailTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="/static/data_view.js?v=5.0"></script>
+{% endblock %}
